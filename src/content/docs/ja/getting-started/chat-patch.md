@@ -17,15 +17,26 @@ description: はじめてのパッチに Chat モジュールを追加し、LLM 
 
 ## 2. LLM のエンドポイントを設定する
 
-LLM のエンドポイントと API キーの設定は、ウィンドウ左下の **Settings** から行います。
+LLM のエンドポイントと API キーは、手で作成する `~/.modular_agent/models.json` に設定します。次の例は OpenAI と、このガイドのスクリーンショットで使っているローカルサーバー LM Studio を設定しています。
 
-![Settings 画面の LLM セクション](../../../../assets/getting-started/chat-patch/02-settings-llm.png)
+```json
+{
+  "providers": {
+    "openai": { "apiKey": "${OPENAI_API_KEY}" },
+    "lmstudio": {
+      "baseUrl": "http://localhost:1234/v1",
+      "api": "openai-completions"
+    }
+  }
+}
+```
 
-設定は `~/.modular_agent/settings.json` に保存されます。API キーをこのファイルに残したくない場合は、キーの代わりに `${OPENAI_API_KEY}`(変数名は任意)と入力すると、設定の適用時に環境変数の値に置き換えられます。
+- 使うプロバイダだけを書きます。`openai`、`claude`、`ollama` は組み込みで、Claude は `"claude": { "apiKey": "${ANTHROPIC_API_KEY}" }`、既定の `http://localhost:11434` で動く Ollama は記述不要です。
+- それ以外の名前（ここでは `lmstudio`）は、OpenAI 互換サーバー用の独自プロバイダになります。ローカルのモデルと OpenAI を並べて使えます。
+- `${OPENAI_API_KEY}` は環境変数の値に置き換えられるので、キーをファイルに残さずに済みます。キーをそのまま書いても構いません。環境変数が読まれるのは `${…}` と書いた箇所だけです。
+- ファイルは一度だけ読み込まれるので、編集したらアプリを再起動してください。
 
-:::tip[OpenAI互換のローカル LLM を使う]
-**OpenAI API Base URL** に OpenAI 互換のエンドポイントを指定すると、ローカルの LLM を使えます。上のスクリーンショットでは LM Studio のエンドポイント `http://localhost:1234/v1` を指定しています。
-:::
+OpenAI・Claude・Ollama・LM Studio をコメントアウトした雛形が [models.json.sample](https://github.com/modular-agent/modular-agent/blob/main/crates/modular-agent-llm/models.json.sample) に、全項目の説明が [LLM モジュールの README](https://github.com/modular-agent/modular-agent/tree/main/crates/modular-agent-llm#modelsjson) にあります。
 
 ## 3. 配線を変更する
 
@@ -37,7 +48,7 @@ LLM のエンドポイントと API キーの設定は、ウィンドウ左下�
 
 モジュールを選択すると、右側に設定パネルが開きます。単純な項目はノード上で直接編集することもでき、次の手順ではそちらを使います。
 
-`model` にはプロバイダ接頭辞付きのモデル名（`openai/…`、`claude/…`、`ollama/…`）を指定します。接頭辞が選ぶのは **Settings** のどの認証情報を使うかであって、モデルの提供元ではありません。そのため下の図のローカルの LM Studio のモデルも `openai/` 接頭辞で書きます。接頭辞がないと _"requires a provider prefix"_ エラーになります。デフォルトは `openai/gpt-5-nano` で、前の図に表示されているのがそれです。
+`model` にはプロバイダ接頭辞付きのモデル名（`openai/…`、`claude/…`、`ollama/…`、または `models.json` で定義したプロバイダ名）を指定します。下の図の LM Studio のモデルは `lmstudio/gemma-4-12b-it-qat` です。接頭辞がないと _"requires a provider prefix"_ エラーになります。デフォルトは `openai/gpt-5-nano` で、前の図に表示されているのがそれです。
 
 下の図ではレイアウトも調整しています。
 
@@ -61,10 +72,12 @@ String Input に入力すると LLM の Chat API が呼び出され、返答が 
 
 失敗したモジュールはタイトルの横に赤いアラートアイコンを表示します。ホバーするとメッセージを読めます。左下の **Logs** には詳細なログがあります。
 
-- **"requires a provider prefix"** — `model` に `openai/`、`claude/`、`ollama/` のいずれの接頭辞も付いていない
-- **接続エラー** — Settings で指定したエンドポイントが起動していないか、ベース URL が誤っている
+- **"requires a provider prefix"** — `model` に `openai/` や `lmstudio/` などの接頭辞が付いていない
+- **"Unknown provider"** — 接頭辞が組み込みのものでも、`models.json` で定義したものでもない
+- **"Invalid models.json"** — ファイルに誤りがある。メッセージに行と列が出るので、直してアプリを再起動する
+- **接続エラー** — サーバーが起動していないか、`models.json` の `baseUrl` が誤っている
 - **モデルが見つからない** — 接頭辞の後ろの名前が、そのエンドポイントに存在しない
-- **Settings を変更しても反映されない** — Settings 画面の警告のとおり、実行中のパッチを再起動する
+- **`models.json` を変更しても反映されない** — ファイルは一度しか読み込まれないので、アプリを再起動する
 
 ## 6. 保存する
 
