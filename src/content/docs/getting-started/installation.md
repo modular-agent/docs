@@ -58,8 +58,8 @@ land in the shared workspace `target/` directory at the repository root:
   - Linux: `deb/*.deb`
 
 This is a minimal build: it links only the module crates that live in the repository —
-**modular-agent-std** (standard utility modules) and **modular-agent-llm** (Claude, OpenAI,
-and Ollama integrations). Everything else — web scraping, messaging, databases, and more —
+**modular-agent-std** (standard utility modules) and **modular-agent-llm** (Claude and OpenAI
+integrations). Everything else — web scraping, messaging, databases, and more —
 comes from separate module packages.
 
 ### Development Mode
