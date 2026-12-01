@@ -6,7 +6,7 @@ description: はじめてのパッチに Chat モジュールを追加し、LLM 
 [はじめてのパッチ](../first-patch/)では、入力した文字列をそのまま表示しました。ここではその続きとして、String Input と Display Value の間に **Chat** モジュールを挟み、LLM の Chat API を呼び出すパッチに作り変えます。
 
 :::note[LLM のエンドポイントが必要です]
-このパッチは実際にモデルを呼び出します。OpenAI か Anthropic の API キー、または LM Studio や Ollama などのローカルサーバーを事前に用意してください。
+このパッチは実際にモデルを呼び出します。OpenAI か Anthropic の API キー、または LM Studio や Ollama など OpenAI 互換 API を持つローカルサーバーを事前に用意してください。
 :::
 
 ## 1. Chat モジュールを追加する
@@ -31,12 +31,12 @@ LLM のエンドポイントと API キーは、手で作成する `~/.modular_a
 }
 ```
 
-- 使うプロバイダだけを書きます。`openai`、`claude`、`ollama` は組み込みで、Claude は `"claude": { "apiKey": "${ANTHROPIC_API_KEY}" }`、既定の `http://localhost:11434` で動く Ollama は記述不要です。
-- それ以外の名前（ここでは `lmstudio`）は、OpenAI 互換サーバー用の独自プロバイダになります。ローカルのモデルと OpenAI を並べて使えます。
+- 使うプロバイダだけを書きます。`openai` と `claude` は組み込みで、Claude は `"claude": { "apiKey": "${ANTHROPIC_API_KEY}" }` と書きます。
+- それ以外の名前（ここでは `lmstudio`）は、OpenAI 互換サーバー用の独自プロバイダになります。ローカルのモデルと OpenAI を並べて使えます。Ollama も同じ書き方で、`"baseUrl": "http://localhost:11434/v1"` を指定します（[設定例](https://github.com/modular-agent/modular-agent/tree/main/crates/modular-agent-llm#ollama)）。
 - `${OPENAI_API_KEY}` は環境変数の値に置き換えられるので、キーをファイルに残さずに済みます。キーをそのまま書いても構いません。環境変数が読まれるのは `${…}` と書いた箇所だけです。
 - ファイルは一度だけ読み込まれるので、編集したらアプリを再起動してください。
 
-OpenAI・Claude・Ollama・LM Studio をコメントアウトした雛形が [models.json.sample](https://github.com/modular-agent/modular-agent/blob/main/crates/modular-agent-llm/models.json.sample) に、全項目の説明が [LLM モジュールの README](https://github.com/modular-agent/modular-agent/tree/main/crates/modular-agent-llm#modelsjson) にあります。
+OpenAI・Claude・LM Studio をコメントアウトした雛形が [models.json.sample](https://github.com/modular-agent/modular-agent/blob/main/crates/modular-agent-llm/models.json.sample) に、全項目の説明が [LLM モジュールの README](https://github.com/modular-agent/modular-agent/tree/main/crates/modular-agent-llm#modelsjson) にあります。
 
 ## 3. 配線を変更する
 
@@ -48,7 +48,7 @@ OpenAI・Claude・Ollama・LM Studio をコメントアウトした雛形が [mo
 
 モジュールを選択すると、右側に設定パネルが開きます。単純な項目はノード上で直接編集することもでき、次の手順ではそちらを使います。
 
-`model` にはプロバイダ接頭辞付きのモデル名（`openai/…`、`claude/…`、`ollama/…`、または `models.json` で定義したプロバイダ名）を指定します。下の図の LM Studio のモデルは `lmstudio/gemma-4-12b-it-qat` です。接頭辞がないと _"requires a provider prefix"_ エラーになります。デフォルトは `openai/gpt-5-nano` で、前の図に表示されているのがそれです。
+`model` にはプロバイダ接頭辞付きのモデル名（`openai/…`、`claude/…`、または `models.json` で定義したプロバイダ名）を指定します。下の図の LM Studio のモデルは `lmstudio/gemma-4-12b-it-qat` です。接頭辞がないと _"requires a provider prefix"_ エラーになります。デフォルトは `openai/gpt-5-nano` で、前の図に表示されているのがそれです。
 
 下の図ではレイアウトも調整しています。
 

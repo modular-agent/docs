@@ -6,7 +6,7 @@ description: Add a Chat module to your first patch, point Modular Agent at an LL
 [Your First Patch](../first-patch/) displayed whatever you typed. This walkthrough continues from that patch: it puts a **Chat** module between String Input and Display Value, turning the patch into a call to an LLM chat API.
 
 :::note[You need an LLM endpoint]
-This patch calls a real model. Have one ready before you start: an OpenAI or Anthropic API key, or a local server such as LM Studio or Ollama.
+This patch calls a real model. Have one ready before you start: an OpenAI or Anthropic API key, or a local server with an OpenAI-compatible API, such as LM Studio or Ollama.
 :::
 
 ## 1. Add the Chat Module
@@ -31,12 +31,12 @@ LLM endpoints and API keys are configured in `~/.modular_agent/models.json`, a f
 }
 ```
 
-- List only the providers you use. `openai`, `claude`, and `ollama` are built in; Claude takes `"claude": { "apiKey": "${ANTHROPIC_API_KEY}" }`, and Ollama on its default `http://localhost:11434` needs no entry at all.
-- Any other name, such as `lmstudio` here, defines a provider of your own for an OpenAI-compatible server, so a local model and OpenAI can be used side by side.
+- List only the providers you use. `openai` and `claude` are built in; Claude takes `"claude": { "apiKey": "${ANTHROPIC_API_KEY}" }`.
+- Any other name, such as `lmstudio` here, defines a provider of your own for an OpenAI-compatible server, so a local model and OpenAI can be used side by side. Ollama is set up the same way, with `"baseUrl": "http://localhost:11434/v1"` ([example](https://github.com/modular-agent/modular-agent/tree/main/crates/modular-agent-llm#ollama)).
 - `${OPENAI_API_KEY}` is replaced with the environment variable's value, which keeps the key out of the file; writing the key itself also works. Environment variables are read only where you write `${…}`.
 - The file is read once, so restart the app after editing it.
 
-[models.json.sample](https://github.com/modular-agent/modular-agent/blob/main/crates/modular-agent-llm/models.json.sample) is a template with OpenAI, Claude, Ollama, and LM Studio commented out, and the [LLM module README](https://github.com/modular-agent/modular-agent/tree/main/crates/modular-agent-llm#modelsjson) lists every field.
+[models.json.sample](https://github.com/modular-agent/modular-agent/blob/main/crates/modular-agent-llm/models.json.sample) is a template with OpenAI, Claude, and LM Studio commented out, and the [LLM module README](https://github.com/modular-agent/modular-agent/tree/main/crates/modular-agent-llm#modelsjson) lists every field.
 
 ## 3. Rewire the Modules
 
@@ -48,7 +48,7 @@ Then wire the modules through Chat by dragging between their ports: `string` on 
 
 Selecting a module opens its config panel on the right. Simple fields are editable directly on the node too, which is what the next step does.
 
-The `model` field takes a provider-prefixed name: `openai/…`, `claude/…`, `ollama/…`, or the name of a provider defined in `models.json`. The LM Studio model below is `lmstudio/gemma-4-12b-it-qat`. Without a prefix the module fails with _"requires a provider prefix."_ The default is `openai/gpt-5-nano`, which is what the previous screenshot shows.
+The `model` field takes a provider-prefixed name: `openai/…`, `claude/…`, or the name of a provider defined in `models.json`. The LM Studio model below is `lmstudio/gemma-4-12b-it-qat`. Without a prefix the module fails with _"requires a provider prefix."_ The default is `openai/gpt-5-nano`, which is what the previous screenshot shows.
 
 The layout below is also tidied up.
 

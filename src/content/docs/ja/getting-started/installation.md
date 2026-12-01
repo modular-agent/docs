@@ -55,7 +55,7 @@ npm run tauri build      # Build for production
 
 これはミニマルビルドで、リンクされるのはリポジトリ内のモジュールクレート —
 **modular-agent-std**(標準ユーティリティモジュール)と **modular-agent-llm**(Claude /
-OpenAI / Ollama 連携)— のみです。それ以外の Web スクレイピング、メッセージング、
+OpenAI 連携)— のみです。それ以外の Web スクレイピング、メッセージング、
 データベースなどは独立したモジュールパッケージとして提供されます。
 
 ### 開発モード
